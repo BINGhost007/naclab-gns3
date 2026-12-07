@@ -1,0 +1,68 @@
+WARNING:
+This is a reconstructed reference configuration assembled from
+documented commands.
+It is NOT a captured running configuration and may not represent the
+complete device configuration.
+
+Provenance: B network baseline; S WIN-CL1 access port, Vlan60, AAA/RADIUS and October 4 enforcement.
+Review-only fragments in documented progression. Replace secret placeholders securely.
+Historical baseline: the initial pilot used static VLAN 10. The later VLAN 20 transition was validated on 30 October; its complete switch configuration is not available in this reference.
+
+vlan 10
+ name CORPORATE
+interface GigabitEthernet0/0
+ description TRUNK_TO_R1-LAB
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10
+ no shutdown
+interface GigabitEthernet0/1
+ description PC1_CORPORATE
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+vlan 60
+ name SERVERS
+interface GigabitEthernet0/0
+ switchport trunk allowed vlan add 60
+interface GigabitEthernet0/2
+ description WIN-SERV1_SERVERS
+ switchport mode access
+ switchport access vlan 60
+ no shutdown
+interface GigabitEthernet0/3
+ description WIN-CL1_CORPORATE
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+interface Vlan60
+ description NPS-RADIUS-connectivity
+ ip address 10.10.60.2 255.255.255.0
+ no shutdown
+end
+
+configure terminal
+username labadmin privilege 15 secret <LAB_PASSWORD>
+aaa new-model
+aaa authentication login default local
+line console 0
+ login authentication default
+exit
+end
+
+configure terminal
+radius server NPS-WIN-SRV1
+ address ipv4 10.10.60.10 auth-port 1812 acct-port 1813
+ key <RADIUS_SHARED_SECRET>
+exit
+ip radius source-interface Vlan60
+end
+
+configure terminal
+aaa authentication dot1x default group radius
+aaa authorization network default group radius
+dot1x system-auth-control
+interface GigabitEthernet0/3
+ dot1x pae authenticator
+ authentication port-control auto
+end

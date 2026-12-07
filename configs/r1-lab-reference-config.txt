@@ -1,0 +1,29 @@
+WARNING:
+This is a reconstructed reference configuration assembled from
+documented commands.
+It is NOT a captured running configuration and may not represent the
+complete device configuration.
+
+Provenance: B VLAN gateway implementation; S DHCP relay and FortiGate transit/default route.
+Review-only fragments. No unrecorded device-wide settings are supplied. The later VLAN 20 gateway (10.10.20.1) is evidenced by the endpoint test; its complete router subinterface and ACL commands are not reconstructed here.
+
+interface GigabitEthernet0/0
+ description TRUNK_TO_SW1-NAC
+ no ip address
+ no shutdown
+interface GigabitEthernet0/0.10
+ description VLAN10_CORPORATE_GATEWAY
+ encapsulation dot1Q 10
+ ip address 10.10.10.1 255.255.255.0
+ ip helper-address 10.10.60.10
+interface GigabitEthernet0/0.60
+ description VLAN_SERVERS_GATEWAY
+ encapsulation dot1Q 60
+ ip address 10.10.60.1 255.255.255.0
+interface gigabitEthernet0/1
+ description TRANSIT_TO_FORTIGATE
+ ip address 10.10.254.2 255.255.255.252
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 10.10.254.1
+end

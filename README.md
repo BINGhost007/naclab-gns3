@@ -106,9 +106,10 @@ See [troubleshooting](docs/troubleshooting.md) for outcomes and limits.
 | [Troubleshooting](docs/troubleshooting.md) | FortiManager, PKI and wired authorization |
 | [PacketFence evaluation](docs/packetfence-preparation.md) | Historical preparation; discontinued due to resource constraints |
 | [Roadmap](docs/roadmap.md) | Technical and publication priorities |
+| [Configuration references](configs/README.md) | Sanitized historical Cisco and Fortinet fragments |
 
 ## Reproducing the lab and scope
 
-This is a documentation-first portfolio, not a turnkey appliance bundle. Reproduction requires a compatible GNS3 environment, authorized Cisco and Fortinet images and licensed Windows media. Selected October 30 screenshots are included with redactions; earlier evidence and configuration extracts still require review. Do not deploy lab policies unchanged in production.
+This is a documentation-first portfolio, not a turnkey appliance bundle. Reproduction requires a compatible GNS3 environment, authorized Cisco and Fortinet images and licensed Windows media. Selected October 30 screenshots and partial historical configuration references are included with redactions. The configuration references are not complete current device exports; earlier screenshot evidence and the full report have not been published. Do not deploy lab policies unchanged in production.
 
 Key lessons: build reliable network and identity foundations first, validate certificate trust, and correlate authorization decisions across RADIUS, the switch and the endpoint. Authentication success does not establish that every segmentation or firewall policy is correct.

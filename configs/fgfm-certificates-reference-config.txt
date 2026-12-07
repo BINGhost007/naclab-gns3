@@ -1,0 +1,123 @@
+WARNING:
+This is a reconstructed reference configuration assembled from
+documented commands.
+It is NOT a captured running configuration and may not represent the
+complete device configuration.
+
+Provenance: S FGFM certificate procedure and historical RSA appendix.
+These are historical command references, not an executable script or active FGFM configuration.
+Local paths and appliance certificate subject identifier have been generalized; no commands were executed by the documentation editor. These historical experiments did not establish a successful final FGFM certificate deployment.
+Export password: <LAB_PASSWORD>. Private-key material: <REDACTED>.
+
+EC CA / Ed25519 attempt
+
+mkdir -p "$HOME/fgfm-lab-certs"
+cd "$HOME/fgfm-lab-certs"
+umask 077
+
+openssl ecparam \
+  -name prime256v1 \
+  -genkey \
+  -noout \
+  -out naclab-fgfm-ec-ca.key
+
+openssl req -x509 -new -sha256 \
+  -key naclab-fgfm-ec-ca.key \
+  -days 3650 \
+  -out naclab-fgfm-ec-ca.crt \
+  -subj '/C=MA/O=NACLAB/OU=FGFM/CN=NACLAB-FGFM-EC-CA'
+
+openssl genpkey \
+  -algorithm ED25519 \
+  -out fgt-lab-fgfm-ed25519.key
+
+openssl req -new \
+  -key fgt-lab-fgfm-ed25519.key \
+  -out fgt-lab-fgfm-ed25519.csr \
+  -subj '/C=MA/O=NACLAB/OU=FGFM/CN=LAB-FGT-DEVICE-ID'
+
+openssl x509 -req \
+  -in fgt-lab-fgfm-ed25519.csr \
+  -CA naclab-fgfm-ec-ca.crt \
+  -CAkey naclab-fgfm-ec-ca.key \
+  -CAcreateserial \
+  -out fgt-lab-fgfm-ed25519.crt \
+  -days 3650 \
+  -sha256
+
+openssl verify \
+  -CAfile naclab-fgfm-ec-ca.crt \
+  fgt-lab-fgfm-ed25519.crt
+
+openssl x509 \
+  -in fgt-lab-fgfm-ed25519.crt \
+  -noout -subject -issuer -text |
+  grep -E 'Subject:|Issuer:|Public Key Algorithm'
+
+
+Historical RSA attempt
+
+cd "$HOME/fgfm-lab-certs"
+umask 077
+
+openssl genrsa -out naclab-fgfm-ca.key 3072
+
+openssl req -x509 -new -sha256 \
+  -key naclab-fgfm-ca.key \
+  -days 3650 \
+  -out naclab-fgfm-ca.crt \
+  -subj "/C=MA/O=NACLAB/OU=FGFM/CN=NACLAB-FGFM-CA" \
+  -addext "basicConstraints=critical,CA:TRUE" \
+  -addext "keyUsage=critical,keyCertSign,cRLSign" \
+  -addext "subjectKeyIdentifier=hash"
+
+openssl genrsa -out fgt-lab-fgfm.key 2048
+
+openssl req -new -sha256 \
+  -key fgt-lab-fgfm.key \
+  -out fgt-lab-fgfm.csr \
+  -subj "/C=MA/O=NACLAB/OU=FGFM/CN=LAB-FGT-DEVICE-ID"
+
+printf '%s\n' \
+  'basicConstraints=critical,CA:FALSE' \
+  'keyUsage=critical,digitalSignature' \
+  'subjectKeyIdentifier=hash' \
+  'authorityKeyIdentifier=keyid,issuer:always' \
+  > fgt-lab-fgfm.ext
+
+cat fgt-lab-fgfm.ext
+
+openssl x509 -req \
+  -in fgt-lab-fgfm.csr \
+  -CA naclab-fgfm-ca.crt \
+  -CAkey naclab-fgfm-ca.key \
+  -CAcreateserial \
+  -out fgt-lab-fgfm.crt \
+  -days 3650 \
+  -sha256 \
+  -extfile fgt-lab-fgfm.ext
+
+openssl verify \
+  -CAfile naclab-fgfm-ca.crt \
+  fgt-lab-fgfm.crt
+
+openssl x509 \
+  -in fgt-lab-fgfm.crt \
+  -noout \
+  -subject \
+  -issuer \
+  -nameopt RFC2253
+
+openssl x509 \
+  -in fgt-lab-fgfm.crt \
+  -noout -text |
+  sed -n '/X509v3 extensions:/,/Signature Algorithm/p'
+
+openssl pkcs12 -export \
+  -out FGT_LAB_FGFM.pfx \
+  -inkey fgt-lab-fgfm.key \
+  -in fgt-lab-fgfm.crt \
+  -certfile naclab-fgfm-ca.crt \
+  -name FGT_LAB_FGFM
+
+ls -lh FGT_LAB_FGFM.pfx
