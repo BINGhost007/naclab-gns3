@@ -18,24 +18,24 @@ The lab is separate from the internship company's infrastructure. It demonstrate
 - Certificate infrastructure using AD CS and wired 802.1X authentication using PEAP/EAP-MSCHAPv2.
 - User and computer authentication, group-based authorization, denial and restored access.
 - Identity-based dynamic VLAN assignment from the corporate network to a temporary-user network, validated with switch, endpoint and NPS evidence on 30 October 2026.
-- Preparation of a PacketFence virtual appliance for a future dedicated NAC integration.
+
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    NAT["GNS3 NAT"] --- FG["FortiGate"]
-    FG --- R["Cisco R1"]
-    R ---|802.1Q| SW["Cisco SW1"]
-    FG --- MG["Management switch"]
-    MG --- FM["FortiManager"]
-    MG --- CLOUD["Management cloud"]
-    SW --- PC["Windows client"]
-    SW --- SRV["Windows Server"]
-    SW -.-> PF["PacketFence — prepared only"]
-```
+![NACLAB logical architecture](assets/topology/logical-architecture.svg)
 
-Logical view; the Windows server hosts AD DS, DNS, DHCP, AD CS and NPS. The client uses VLAN 10 or VLAN 20 according to its access state; server services are on VLAN 60. The PacketFence connection is prepared but not an operational NAC service. See [architecture and authentication flow](docs/architecture.md).
+The working NPS-based design uses Corporate VLAN 10, Temporary VLAN 20, Servers VLAN 60 and a dedicated management subnet. The same Windows client can be authorized into either user-access VLAN.
+
+<details>
+<summary>Original GNS3 topology screenshot</summary>
+
+![GNS3 topology](assets/topology/gns3-topology.png)
+
+The original screenshot is retained as supplied: it omits the temporary VLAN annotation and incorrectly labels the Servers VLAN gateway as 10.10.10.1. The documented router configuration specifies 10.10.60.1. The screenshot shows topology, not live device or link status.
+
+</details>
+
+See [architecture and authentication flow](docs/architecture.md).
 
 ## Technical stack
 
@@ -45,7 +45,6 @@ Logical view; the Windows server hosts AD DS, DNS, DHCP, AD CS and NPS. The clie
 | Firewall and management | FortiGate, NAT, firewall policies, FortiManager, FGFM |
 | Identity and access | Active Directory, GPO, AAA, NPS/RADIUS, IEEE 802.1X |
 | Certificate infrastructure | AD CS, certificate enrollment, CRL, PEAP/EAP-MSCHAPv2 |
-| Next phase | PacketFence 15.2.0, QEMU (preparation only) |
 
 ## Identity-based access control
 
@@ -72,7 +71,6 @@ The diagram illustrates policy outcomes, not simultaneous VLAN membership of one
 | Temporary-user authorization | NPS event 6272, matching temporary-user policy |
 | Dynamic VLAN transition | Switch authorization in VLAN 20; client address in 10.10.20.0/24 (30 October) |
 | FortiManager | Registration and import working; final installation unresolved |
-| PacketFence | ISO, QEMU template and switch connection prepared; integration not tested |
 
 The October 30 results are supported by selected original lab screenshots and later lab notes. The same switch interface reports an authorized session in VLAN 10 and then VLAN 20, with matching session identifiers and increasing uptime in the original captures. Automatic DHCP reconfiguration without manual intervention and broader isolation tests remain to be demonstrated independently. See the [validation register](docs/validation.md) and [dynamic VLAN case study](docs/dynamic-vlan.md).
 
@@ -106,7 +104,7 @@ See [troubleshooting](docs/troubleshooting.md) for outcomes and limits.
 | [Dynamic VLAN case study](docs/dynamic-vlan.md) | October 30 configuration and results |
 | [Validation](docs/validation.md) | Test register and evidence boundaries |
 | [Troubleshooting](docs/troubleshooting.md) | FortiManager, PKI and wired authorization |
-| [PacketFence preparation](docs/packetfence-preparation.md) | Next-stage appliance preparation |
+| [PacketFence evaluation](docs/packetfence-preparation.md) | Historical preparation; discontinued due to resource constraints |
 | [Roadmap](docs/roadmap.md) | Technical and publication priorities |
 
 ## Reproducing the lab and scope

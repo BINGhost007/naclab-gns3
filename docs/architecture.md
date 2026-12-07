@@ -1,5 +1,9 @@
 # Architecture
 
+![Logical topology](../assets/topology/logical-architecture.svg)
+
+[Original GNS3 topology screenshot](../assets/topology/gns3-topology.png). The original image has an incorrect Servers VLAN gateway label; the router reference configuration specifies 10.10.60.1. VLAN 20 is a logical authorization outcome, not an extra physical endpoint.
+
 ## Component roles
 
 | Component | Role |
@@ -40,6 +44,6 @@ This simplified flow describes the mechanism, not a literal packet capture. PEAP
 
 ## Segmentation
 
-The documented baseline used routed corporate and server segments and a separate management network. The later notes record VLAN 10 (Corporate), VLAN 20 (Temporary) and VLAN 60 (Servers). The temporary-user test records authorization in VLAN 20 with a corresponding client address. See [dynamic VLAN assignment](dynamic-vlan.md). PacketFence is connected to the server segment for preparation only; it is not part of the working authentication flow.
+The documented baseline used routed corporate and server segments and a separate management network. The later notes record VLAN 10 (Corporate), VLAN 20 (Temporary) and VLAN 60 (Servers). The temporary-user test records authorization in VLAN 20 with a corresponding client address. See [dynamic VLAN assignment](dynamic-vlan.md). PacketFence was prepared in October but subsequently removed due to insufficient host resources. It is not part of the current architecture.
 
 Sources: private NACLAB technical report v0.5.0 and later October lab notes; baseline chapters 1–2, 5–7.

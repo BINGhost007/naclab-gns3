@@ -1,8 +1,8 @@
-# PacketFence preparation — 30 October 2026
+# PacketFence evaluation — historical checkpoint
 
 ## Goal
 
-Extend the working NPS-based lab with a dedicated NAC platform. PacketFence is the selected next-stage trial; the existing NPS configuration remains the operational baseline.
+Extend the working NPS-based lab with a dedicated NAC platform. PacketFence was selected for a trial on 30 October 2026. The author subsequently removed the node due to insufficient host resources. The existing NPS configuration remains the working baseline.
 
 ## Preparation recorded in the lab notes
 
@@ -20,7 +20,7 @@ Extend the working NPS-based lab with a dedicated NAC platform. PacketFence is t
 
 Host RAM and physical SSD availability were checked. The virtual disk capacity does not represent free physical storage; monitor actual host space during installation. The notes record a constrained host trial, not a production sizing recommendation.
 
-## Remaining work
+## Work not performed (trial discontinued)
 
 - Confirm virtual disk capacity and available physical storage.
 - Boot the installer and install PacketFence.
@@ -28,7 +28,7 @@ Host RAM and physical SSD availability were checked. The virtual disk capacity d
 - Test AD integration and authentication in an isolated environment.
 - Validate policy decisions and compare them against the existing NPS baseline.
 
-**Status: preparation only.** Installation, runtime stability, Internet connectivity and NAC integration are not demonstrated. No ISO, VM disk or proprietary appliance is included in this repository.
+**Status: discontinued after preparation.** Installation, runtime stability, Internet connectivity and NAC integration are not demonstrated. No ISO, VM disk or proprietary appliance is included in this repository.
 
 ## Selected evidence
 

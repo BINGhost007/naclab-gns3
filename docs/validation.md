@@ -12,7 +12,7 @@ The baseline below is drawn from the October 2026 report and supplemented by the
 | Nonmember and restored access | Specific blocked state, then corporate-access restoration | Validated for scenario; exact denial reason unresolved |
 | RADIUS VLAN attributes | Corporate policy returns VLAN attributes matching static access VLAN | Documented; does not prove dynamic transition |
 | Dynamic VLAN transition (30 October) | Temporary-user NPS 6272 grant, switch VLAN 20, client 10.10.20.100/24 and gateway 10.10.20.1 | Validated by original switch, endpoint and NPS screenshots |
-| PacketFence preparation | ISO, QEMU template and VLAN 60 access port | Preparation only; no integration test |
+| PacketFence preparation | ISO, QEMU template and VLAN 60 access port | Preparation only; later discontinued; no integration test |
 | EAP-TLS, outage/fallback and invalid credentials | No completed validation in baseline | Not demonstrated |
 
 ## Dynamic VLAN evidence
