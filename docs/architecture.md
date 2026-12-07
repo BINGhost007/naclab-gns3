@@ -40,6 +40,6 @@ This simplified flow describes the mechanism, not a literal packet capture. PEAP
 
 ## Segmentation
 
-The documented baseline used a routed corporate segment and a separate management segment. The later dynamic assignment milestone needs updated sanitized switch and NPS evidence before a final VLAN map is published.
+The documented baseline used routed corporate and server segments and a separate management network. The later notes record VLAN 10 (Corporate), VLAN 20 (Temporary) and VLAN 60 (Servers). The temporary-user test records authorization in VLAN 20 with a corresponding client address. See [dynamic VLAN assignment](dynamic-vlan.md). PacketFence is connected to the server segment for preparation only; it is not part of the working authentication flow.
 
-Source: private NACLAB technical report v0.5.0, chapters 1–2, 5–7.
+Sources: private NACLAB technical report v0.5.0 and later October lab notes; baseline chapters 1–2, 5–7.

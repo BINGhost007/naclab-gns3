@@ -8,6 +8,10 @@
 
 **Limitation:** The precise cause and database/live cipher representation difference remained unresolved. Synchronization recovery is not proof of a safe full-policy install.
 
+### Later FortiManager checkpoint (19 October notes)
+
+The notes record successful connection, configuration import, the temporary-network object, three policies in the package and the VLAN 20 return route in the device database. Installation validation passed; the preview reported a remaining CA certificate change (`root_CA3`). The notes also report an installation failure associated with rejection of that certificate. The final installation action in the displayed wizard was not executed. These are distinct observations; the exact failure sequence and final post-install synchronization are not established. Full deployment remains unresolved.
+
 ## Certificate enrollment and CRL availability
 
 **Observation:** An NPS certificate request failed with `CRYPT_E_REVOCATION_OFFLINE`.
@@ -24,4 +28,4 @@
 
 **Limitation:** The exact denial reason and missing-session initiation behavior were not conclusively resolved in the baseline.
 
-Source: private NACLAB technical report v0.5.0, chapters 5–8.
+Sources: private NACLAB technical report v0.5.0 and later October lab notes; baseline chapters 5–8.

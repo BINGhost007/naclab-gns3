@@ -1,6 +1,6 @@
 # Validation register
 
-The baseline below is drawn from the October 2026 report. It has not been re-executed for this repository.
+The baseline below is drawn from the October 2026 report and supplemented by the author’s later October notes. Tests have not been re-executed for this repository.
 
 | Test | Observation | Status |
 |---|---|---|
@@ -11,15 +11,16 @@ The baseline below is drawn from the October 2026 report. It has not been re-exe
 | Second-user access | Named corporate policy granted access | Validated for scenario |
 | Nonmember and restored access | Specific blocked state, then corporate-access restoration | Validated for scenario; exact denial reason unresolved |
 | RADIUS VLAN attributes | Corporate policy returns VLAN attributes matching static access VLAN | Documented; does not prove dynamic transition |
-| Dynamic VLAN transition | Later successful milestone reported by author | Updated evidence pending publication |
+| Dynamic VLAN transition (30 October) | Temporary-user NPS 6272 grant, switch VLAN 20, client 10.10.20.100/24 and gateway 10.10.20.1 | Validated by original switch, endpoint and NPS screenshots |
+| PacketFence preparation | ISO, QEMU template and VLAN 60 access port | Preparation only; no integration test |
 | EAP-TLS, outage/fallback and invalid credentials | No completed validation in baseline | Not demonstrated |
 
-## Evidence to add for dynamic VLAN assignment
+## Dynamic VLAN evidence
 
-Record the actual pre-authentication/static VLAN, returned RADIUS tunnel attributes, operational session VLAN after authentication, DHCP lease or addressing and expected allowed/blocked reachability. Correlate the user/group and timestamps. Include an alternate VLAN or other test that distinguishes server-driven assignment from static fallback.
+See [the 30 October case study](dynamic-vlan.md). The six selected screenshots document the GPO settings and refresh, pre-logon switch state, temporary-user endpoint address, post-logon authorization and NPS grant. The original switch captures share the same session identifier and increasing uptime. The pre-logon account name is incomplete in the capture. Confirm whether manual reconnect or DHCP renewal was required, and test intended allowed/blocked reachability independently.
 
 ## Evidence to publish
 
 Use sanitized screenshots or text exports of NPS events, switch authentication session details, GPO application and relevant connectivity tests. Do not invent test output or replace an actual capture with a mock image.
 
-Source: private NACLAB technical report v0.5.0, executive summary, chapters 7–8 and validation register.
+Sources: private NACLAB technical report v0.5.0 and later October lab notes; baseline executive summary, chapters 7–8 and validation register.

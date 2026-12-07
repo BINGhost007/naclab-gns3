@@ -1,85 +1,116 @@
-# NACLAB — Enterprise Network Security & Access Control
+# NACLAB — Enterprise Network Security & Identity-Based Access Control
 
-An independent GNS3 laboratory exploring the network, identity and authentication mechanisms that underpin Network Access Control (NAC).
+An independent GNS3 laboratory integrating Cisco networking, Fortinet firewalls, Active Directory, PKI and wired IEEE 802.1X to control network access according to endpoint and user identity.
 
 **Author:** Yahya DKIOUAK · Engineering student, ENSA Tétouan  
-**Status:** Evolving laboratory · October 2026 documented baseline (v0.5.0)
+**Status:** Evolving laboratory · Latest recorded test: 30 October 2026
 
-## Project context
+## Project overview
 
-Following a FortiNAC deployment-readiness study during my PFA internship, I built this independent lab to put network security and identity-based access control concepts into practice. The lab is separate from the company's production infrastructure and does not contain or represent its configurations.
+NACLAB extends a FortiNAC deployment-readiness study conducted during my PFA internship into an independent hands-on lab. I built the network and identity infrastructure, integrated the security components, and tested the access decisions at the switch, authentication server and Windows endpoint.
 
-## Objectives
+The lab is separate from the internship company's infrastructure. It demonstrates foundational NAC mechanisms using Windows NPS, not a deployed FortiNAC appliance.
 
-- Establish a segmented and routed enterprise network with Cisco IOS.
-- Integrate Active Directory, DNS, DHCP and Group Policy.
-- Implement firewall filtering and NAT with FortiGate and explore centralized management with FortiManager.
-- Establish PKI and RADIUS dependencies using AD CS and Windows NPS.
-- Implement wired IEEE 802.1X with user and computer authentication, group-based authorization and VLAN assignment.
-- Validate behavior using switch state, Windows events and connectivity tests.
+### Key achievements
+
+- Segmented and routed enterprise network with Cisco IOS and centralized Windows infrastructure services.
+- FortiGate firewall policies and NAT, with FortiManager integration over FGFM.
+- Certificate infrastructure using AD CS and wired 802.1X authentication using PEAP/EAP-MSCHAPv2.
+- User and computer authentication, group-based authorization, denial and restored access.
+- Identity-based dynamic VLAN assignment from the corporate network to a temporary-user network, validated with switch, endpoint and NPS evidence on 30 October 2026.
+- Preparation of a PacketFence virtual appliance for a future dedicated NAC integration.
 
 ## Architecture
 
 ```mermaid
-flowchart LR
-    PC[Windows domain client] --- SW[Cisco access switch]
-    SRV[Windows Server<br/>AD DS · DNS · DHCP · AD CS · NPS] --- SW
-    SW --- R[Cisco router]
-    R --- FG[FortiGate]
-    FG --- NAT[GNS3 NAT]
-    FG --- MGMT[Management switch]
-    FM[FortiManager] --- MGMT
-    CLOUD[GNS3 management cloud] --- MGMT
+flowchart TD
+    NAT["GNS3 NAT"] --- FG["FortiGate"]
+    FG --- R["Cisco R1"]
+    R ---|802.1Q| SW["Cisco SW1"]
+    FG --- MG["Management switch"]
+    MG --- FM["FortiManager"]
+    MG --- CLOUD["Management cloud"]
+    SW --- PC["Windows client"]
+    SW --- SRV["Windows Server"]
+    SW -.-> PF["PacketFence — prepared only"]
 ```
 
-Logical view of the documented lab; physical ports and addresses are omitted. See [architecture](docs/architecture.md) for roles and authentication flow.
+Logical view; the Windows server hosts AD DS, DNS, DHCP, AD CS and NPS. The client uses VLAN 10 or VLAN 20 according to its access state; server services are on VLAN 60. The PacketFence connection is prepared but not an operational NAC service. See [architecture and authentication flow](docs/architecture.md).
 
-## Technologies
+## Technical stack
 
 | Domain | Technologies |
 |---|---|
 | Network infrastructure | GNS3, Cisco IOS, VLAN, 802.1Q, inter-VLAN routing, DHCP relay |
-| Network security | FortiGate, firewall policies, NAT, FortiManager, FGFM |
-| Identity and access | Active Directory, Group Policy, AAA, IEEE 802.1X, NPS/RADIUS |
-| PKI | AD CS, certificate enrollment, CRL, PEAP/EAP-MSCHAPv2 |
-| Validation | Switch authentication state, NPS event logs, connectivity tests |
+| Firewall and management | FortiGate, NAT, firewall policies, FortiManager, FGFM |
+| Identity and access | Active Directory, GPO, AAA, NPS/RADIUS, IEEE 802.1X |
+| Certificate infrastructure | AD CS, certificate enrollment, CRL, PEAP/EAP-MSCHAPv2 |
+| Next phase | PacketFence 15.2.0, QEMU (preparation only) |
 
-## Implementation and validation
+## Identity-based access control
 
-| Milestone | Status |
+The Cisco switch acts as the authenticator. Windows NPS checks the identity against Active Directory and returns the authorization result. Windows wired Group Policy coordinates machine and user authentication.
+
+```mermaid
+flowchart TD
+    C["Windows endpoint"] -->|EAPOL| S["Cisco authenticator"]
+    S -->|RADIUS| N["Windows NPS"]
+    N <-->|Identity and groups| A["Active Directory"]
+    N -->|Access-Accept and VLAN attributes| S
+    S --> V10["VLAN 10 — Corporate"]
+    S --> V20["VLAN 20 — Temporary"]
+```
+
+The diagram illustrates policy outcomes, not simultaneous VLAN membership of one endpoint.
+
+## Validation highlights
+
+| Test | Recorded result |
 |---|---|
-| Segmented network and Windows infrastructure | Documented |
-| FortiGate integration and FortiManager retrieval synchronization | Documented; installation verification issue remains |
-| AD CS and NPS/RADIUS | Documented |
-| Wired user and computer authentication | Validated in October report |
-| AD group-based allow, block and restored access | Validated for documented scenarios |
-| Dynamic VLAN transition | Later milestone reported by author; updated evidence pending publication |
-| EAP-TLS and FortiNAC integration | Not demonstrated |
+| Wired user and machine authentication | Successful in the v0.5.0 baseline |
+| Group-based denial and restoration | Successful for documented scenarios |
+| Temporary-user authorization | NPS event 6272, matching temporary-user policy |
+| Dynamic VLAN transition | Switch authorization in VLAN 20; client address in 10.10.20.0/24 (30 October) |
+| FortiManager | Registration and import working; final installation unresolved |
+| PacketFence | ISO, QEMU template and switch connection prepared; integration not tested |
 
-The October report records successful authentication on a static access VLAN; it does not independently prove a change to another VLAN. See [validation](docs/validation.md) for the evidence boundaries.
+The October 30 results are supported by selected original lab screenshots and later lab notes. The same switch interface reports an authorized session in VLAN 10 and then VLAN 20, with matching session identifiers and increasing uptime in the original captures. Automatic DHCP reconfiguration without manual intervention and broader isolation tests remain to be demonstrated independently. See the [validation register](docs/validation.md) and [dynamic VLAN case study](docs/dynamic-vlan.md).
 
-## Selected troubleshooting
+### Selected validation evidence
 
-- Recovered FortiManager synchronization through retrieval; distinguished this from successful policy installation verification.
-- Investigated certificate enrollment failure related to CRL availability and documented recovery.
-- Correlated NPS grant/deny events with switch authentication state and endpoint connectivity.
+![Switch authorization in VLAN 20](assets/screenshots/oct30/05-dynamic-vlan20-authorization.png)
 
-## Engineering documentation
+*Cisco switch: authorized session, dot1x success and server-assigned VLAN 20.*
 
-- [Architecture and authentication flow](docs/architecture.md)
-- [Implementation stages](docs/implementation.md)
-- [Validation and evidence register](docs/validation.md)
-- [Troubleshooting cases](docs/troubleshooting.md)
-- [Roadmap and limitations](docs/roadmap.md)
+![Windows temporary-user IP configuration](assets/screenshots/oct30/04-temporary-user-ip-config.png)
 
-## Reproducing the lab
+*Windows endpoint: temporary-user identity, IPv4 address and gateway in VLAN 20.*
 
-This repository is currently a documentation-first portfolio, not a turnkey GNS3 appliance bundle. A compatible GNS3 environment, authorized Cisco and Fortinet images, and licensed Windows Server/client media are required. Sanitized configuration references and supporting screenshots will be added after review. Do not deploy lab policies unchanged in production.
+See the [full evidence sequence](docs/dynamic-vlan.md) and [screenshot register](assets/screenshots/oct30/README.md).
 
-## Lessons learned
+## Engineering challenges
 
-Reliable NAC validation requires a working network and identity foundation, certificate trust, correct authentication policy and independent verification of the resulting access. A successful authentication event alone is not proof of every authorization or segmentation behavior.
+- Recovered FortiManager synchronization through retrieval; later installation work exposed an unresolved CA certificate issue.
+- Diagnosed a certificate enrollment failure associated with CRL availability and recovered enrollment.
+- Used NPS events, switch session state and endpoint addressing to verify access decisions rather than relying on authentication success alone.
+- Adjusted the wired GPO to coordinate machine and user VLANs, with network SSO after user logon.
 
-## Scope and privacy
+See [troubleshooting](docs/troubleshooting.md) for outcomes and limits.
 
-No production infrastructure information, proprietary images, credentials or private keys are included. The lab demonstrates foundational NAC mechanisms, not a deployed FortiNAC appliance or a production-ready NAC solution.
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [Architecture](docs/architecture.md) | Component roles, authentication flow and segmentation |
+| [Implementation](docs/implementation.md) | Build sequence and verification methods |
+| [Dynamic VLAN case study](docs/dynamic-vlan.md) | October 30 configuration and results |
+| [Validation](docs/validation.md) | Test register and evidence boundaries |
+| [Troubleshooting](docs/troubleshooting.md) | FortiManager, PKI and wired authorization |
+| [PacketFence preparation](docs/packetfence-preparation.md) | Next-stage appliance preparation |
+| [Roadmap](docs/roadmap.md) | Technical and publication priorities |
+
+## Reproducing the lab and scope
+
+This is a documentation-first portfolio, not a turnkey appliance bundle. Reproduction requires a compatible GNS3 environment, authorized Cisco and Fortinet images and licensed Windows media. Selected October 30 screenshots are included with redactions; earlier evidence and configuration extracts still require review. Do not deploy lab policies unchanged in production.
+
+Key lessons: build reliable network and identity foundations first, validate certificate trust, and correlate authorization decisions across RADIUS, the switch and the endpoint. Authentication success does not establish that every segmentation or firewall policy is correct.
