@@ -1,0 +1,29 @@
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.kdbx
+*secrets*
+*credentials*
+# Raw VM/appliance assets and captures (review before intentional publication)
+*.qcow2
+*.vmdk
+*.vdi
+*.vhd
+*.vhdx
+*.iso
+*.img
+*.ova
+*.ovf
+*.pcap
+*.pcapng
+*.gns3project
+*.gns3a
+project-files/
+# Local work files
+.DS_Store
+Thumbs.db
+*.tmp
